@@ -1,0 +1,234 @@
+{
+  "actor": "meal-desk",
+  "roles": [
+    "meal-admin"
+  ],
+  "clock": 12000,
+  "effective": 9600,
+  "request": {
+    "text": "rice porridge",
+    "context": {
+      "zone": "east-loop",
+      "channel": "pickup",
+      "requested": 2,
+      "required": [
+        "low-salt"
+      ],
+      "budget_cents": 950,
+      "collect_before": 12600
+    },
+    "limit": 4
+  },
+  "initial": {
+    "records": [
+      {
+        "id": "meal-4",
+        "label": "Rice porridge lunch box",
+        "group": "canteen",
+        "text": "Rice porridge lunch box",
+        "tags": [
+          "porridge",
+          "low-salt"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "capacity": 25,
+          "reserved": 6,
+          "buffer": 2,
+          "handles": [
+            "low-salt"
+          ],
+          "channels": [
+            "pickup"
+          ],
+          "counter": "Larch Centre",
+          "price_cents": 720,
+          "subsidy_cents": 420,
+          "lead_seconds": 150,
+          "zone": "east-loop",
+          "distance": 60
+        }
+      },
+      {
+        "id": "meal-1",
+        "label": "Rice porridge family box",
+        "group": "cooperative",
+        "text": "Rice porridge family box",
+        "tags": [
+          "porridge"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "capacity": 4,
+          "reserved": 3,
+          "buffer": 1,
+          "handles": [
+            "low-salt"
+          ],
+          "channels": [
+            "pickup"
+          ],
+          "counter": "Pier Arch",
+          "price_cents": 530,
+          "subsidy_cents": 260,
+          "zone": "east-loop",
+          "distance": 20
+        }
+      },
+      {
+        "id": "meal-8",
+        "label": "Rice porridge delivered",
+        "group": "mobile",
+        "text": "Rice porridge delivered",
+        "tags": [
+          "porridge"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "capacity": 20,
+          "reserved": 3,
+          "handles": [
+            "low-salt"
+          ],
+          "channels": [
+            "delivery"
+          ],
+          "counter": "Harbor Van",
+          "price_cents": 700,
+          "subsidy_cents": 230,
+          "zone": "east-loop",
+          "distance": 30
+        }
+      },
+      {
+        "id": "meal-2",
+        "label": "Rice vegetable box",
+        "group": "restaurant",
+        "text": "Rice vegetable box",
+        "tags": [
+          "rice"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "capacity": 12,
+          "reserved": 1,
+          "handles": [
+            "low-salt"
+          ],
+          "channels": [
+            "pickup"
+          ],
+          "counter": "Lantern Kitchen",
+          "price_cents": 920,
+          "subsidy_cents": 330,
+          "zone": "hill",
+          "distance": 120
+        }
+      },
+      {
+        "id": "scheduled-replacement",
+        "label": "Rice porridge lunch box",
+        "group": "canteen",
+        "text": "Rice porridge lunch box",
+        "tags": [
+          "porridge",
+          "low-salt"
+        ],
+        "roles": [],
+        "begin": 12060,
+        "until": 21600,
+        "updated": 12060,
+        "meta": {
+          "capacity": 25,
+          "reserved": 6,
+          "buffer": 2,
+          "handles": [
+            "low-salt"
+          ],
+          "channels": [
+            "pickup"
+          ],
+          "counter": "Larch Centre",
+          "price_cents": 720,
+          "subsidy_cents": 420,
+          "lead_seconds": 150,
+          "zone": "east-loop",
+          "distance": 60
+        }
+      },
+      {
+        "id": "invalid-record",
+        "label": "",
+        "group": "canteen",
+        "text": "Rice porridge lunch box",
+        "tags": [
+          "porridge",
+          "low-salt"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "capacity": 25,
+          "reserved": 6,
+          "buffer": 2,
+          "handles": [
+            "low-salt"
+          ],
+          "channels": [
+            "pickup"
+          ],
+          "counter": "Larch Centre",
+          "price_cents": 720,
+          "subsidy_cents": 420,
+          "lead_seconds": 150,
+          "zone": "east-loop",
+          "distance": 60
+        }
+      }
+    ],
+    "rules": [],
+    "signals": [],
+    "campaigns": [],
+    "exposures": [],
+    "config": {}
+  },
+  "incident": {
+    "effective": 11000,
+    "expected_cursor": 1,
+    "patch": {
+      "holds": [
+        {
+          "id": "*",
+          "begin": 11000,
+          "until": 12400,
+          "reason": "control desk hold"
+        },
+        {
+          "id": "meal-4",
+          "begin": 11000,
+          "until": 11000,
+          "reason": "invalid same-point hold"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "normal": "offer-lunch-handoff",
+    "degraded": "manual-review",
+    "first": "meal-4"
+  }
+}

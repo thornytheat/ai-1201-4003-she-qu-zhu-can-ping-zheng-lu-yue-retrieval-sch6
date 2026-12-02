@@ -9,6 +9,8 @@ class Instruction:
     checks: tuple[str, ...] = ()
     anchor: str = ''
     details: dict = field(default_factory=dict)
+    vouchers: tuple[dict, ...] = ()
+    reconciliation: dict = field(default_factory=dict)
 
     @classmethod
     def manual(cls, reason, **details):
@@ -29,4 +31,5 @@ def percentage(numerator, denominator):
 
 def serialized(instruction):
     return {'status':instruction.status, 'items':instruction.items, 'checks':instruction.checks,
-            'details':instruction.details}
+            'details':instruction.details, 'vouchers':instruction.vouchers,
+            'reconciliation':instruction.reconciliation}

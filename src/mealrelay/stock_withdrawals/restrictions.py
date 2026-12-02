@@ -23,7 +23,8 @@ def allowed(record, query, config):
     transit = integer(record.stall_details.get('lead_seconds', 0), 'handling lead time')
     if query.at + transit >= release_at:
         return Admission.deny(record.key, 'dispatch-cutoff')
-    return Admission.permit(record.key, available=remaining, ready_at=query.at+transit)
+    return Admission.permit(record.key, available=remaining, capacity=inventory,
+                           reserved=reserved, buffer=safety, ready_at=query.at+transit)
 
 
 def explain_constraints(query, records):

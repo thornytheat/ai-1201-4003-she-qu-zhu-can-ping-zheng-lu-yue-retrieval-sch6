@@ -23,5 +23,9 @@
 | TRAP-23 | 临时限制结束时刻 | 相邻窗口被重复禁用 | 使用半开窗口 | `src/mealrelay/stock_withdrawals/contracts.py` | `tests/test_stock_withdrawals.py::TestGate::test_half_open_control_window` |
 | TRAP-19 | 全局和单记录限制同时命中 | 规则顺序改变处理结果 | 统一按阶段过滤并对结果归因 | `src/mealrelay/stock_withdrawals/service.py` | `tests/test_stock_withdrawals.py::TestGate::test_overlapping_rules_are_order_independent` |
 | TRAP-53 | 长短和空查询混合批请求 | 候选统计相互影响 | 独立计算候选和排序证据 | `src/mealrelay/handoff_board/service.py` | `tests/test_handoff_board.py::TestWorkflow::test_online_and_separate_batch_agree` |
+| TRAP-61 | 备餐余量低于安全线的档口靠临期加分胜出 | 集中出单后排队，时间宽裕的档口被挤掉 | 按档口读取 `ready_at` 与截单差值，低余量档口不加临期分 | `src/mealrelay/lunch_mix/ordering.py` | `tests/test_allocation.py::TestSafetyLine::test_tight_prep_margin_cannot_borrow_the_expiry_bonus` |
+| TRAP-62 | 同档口多道菜共用一份备餐存量 | 承诺总份数超出实余 | 按档口取最小余量对账，并逐菜限制自身余量 | `src/mealrelay/handoff_board/outcome.py` | `tests/test_allocation.py::TestReconciliation::test_shared_stall_serves_up_to_its_remainder` |
+| TRAP-63 | 临期餐到截单也备不好 | 把注定过期的餐派出去 | `ready_at >= collect_before` 一律拒派并计入 `rejected` | `src/mealrelay/handoff_board/outcome.py` | `tests/test_allocation.py::TestCutoff::test_near_expiry_that_cannot_prep_in_time_is_refused` |
+| TRAP-64 | 多券派单券号与档口错配 | 领餐人拿着券号找不到档口 | 逐券生成 `vouchers`，券号按档口连续 | `src/mealrelay/handoff_board/outcome.py` | `tests/test_allocation.py::TestSplit::test_voucher_numbers_are_contiguous_per_stall` |
 
 运营员可使用 inspect 查看切换前后的诊断。人工处理、禁售和权限缺失由服务使用同一套查询链路产生。

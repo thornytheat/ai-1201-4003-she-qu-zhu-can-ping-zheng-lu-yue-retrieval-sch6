@@ -32,13 +32,15 @@ class RankTuning:
     minimum: float
     horizon: int
     diversity: int
+    safety: int
 
     @classmethod
     def parse(cls, settings):
         threshold = number(settings.get('minimum_score', 0), 'ranking floor', 0, 1000)
         horizon = integer(settings.get('fresh_seconds', 86400), 'freshness horizon', 1, 8640000)
         cap = integer(settings.get('group_cap', 2), 'maximum per group', 1, 20)
-        return cls(threshold, horizon, cap)
+        safety = integer(settings.get('slack_safety_seconds', 600), 'prep slack safety line', 0, 86400)
+        return cls(threshold, horizon, cap, safety)
 
     def values(self, entry, query):
         return entry.score, freshness(entry.record, query.at, self.horizon)

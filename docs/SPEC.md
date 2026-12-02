@@ -17,6 +17,19 @@
 回滚请求提供 `expected_cursor`、`generation`、`effective`。回滚产生新游标，保留中间发布历史。
 回执包含游标、来源摘要、原因码、匹配证据和实际业务行动。需要转人工时 `status` 为 `manual-review`。
 
+## 午市派餐分配
+
+`context.requested` 是一批要派的券数。回执的 `vouchers` 逐券列出券号、去哪个档口（`counter`）领、对应哪道菜（`id`）以及取餐时限 `collect_before`。
+`items` 按菜品汇总同档口的券。券号按档口连续编号，同一档口拿到一段完整券号。
+
+派单按菜品余量从多到少排序候选，把券分给"临期折损"和"档口排队负载"综合最优的档口：临期餐优先派出去少扔盒饭，档口负载升高后把券转到别的档口，避免单子集中排队。
+档口 `ready_at` 与 `collect_before` 的差值小于 `config.ranking.slack_safety_seconds`（默认 600 秒）时，该档口被视为备餐余量低于安全线：仍可因相关度被选中，但它的临期加分不再生效，不能靠临期加分挤掉时间宽裕的档口。
+`ready_at >= collect_before` 的档口即便临期也不派：预计到截单也备不好。
+
+`reconciliation` 逐档口对账：`promised_portions` 是该档口所有券承诺的总份数，`available_portions` 是该档口可见菜品的实际余量（同档口多道菜取最小值，因为它们共用一份备餐存量），`within_stock` 表示承诺未超出实余。任一道菜也不得承诺超过自身 `portions_available`。
+`audit` 会拒绝承诺超出实余或券号未覆盖全部需求的回执。
+预算 `budget_cents` 按整批的自付合计卡控，超出预算的券同样转入人工处理。
+
 ## 身份与部署
 
 `OPERATOR_KEY` 提供运营密钥。`READER_KEYS` 为 JSON 对象，键是读取密钥，值形如 `{"id":"reader-01","roles":["membership"]}`。

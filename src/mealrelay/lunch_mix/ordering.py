@@ -9,9 +9,41 @@ def weighted_tags(item):
     return genre | {word for tag in item.record.tags for word in terms(tag)}
 
 
+def slack_seconds(entry, query):
+    cutoff = query.voucher_details.get('collect_before')
+    ready = entry.record.stall_details.get('ready_at')
+    if type(ready) is not int:
+        lead = entry.record.stall_details.get('lead_seconds')
+        ready = query.at + lead if type(lead) is int else None
+    if type(cutoff) is not int or type(ready) is not int:
+        return None
+    return cutoff - ready
+
+
+def below_safety(offers, query, tune):
+    """Counters whose prep margin sits under the safety line.
+
+    The margin is read per stall, not per dish: dishes sharing a counter draw on
+    the same prep capacity, so one dish that can barely make the cutoff marks
+    the whole stall. These stalls may still be picked on relevance, but the
+    near-expiry bonus may not be what lifts them over a stall with spare time.
+    """
+    stalls = {}
+    for entry in offers:
+        slack = slack_seconds(entry, query)
+        if slack is None:
+            continue
+        counter = entry.record.stall_details.get('counter') or entry.record.key
+        stalls[counter] = min(stalls.get(counter, slack), slack)
+    return frozenset(counter for counter, slack in stalls.items() if slack < tune.safety)
+
+
 def choose(query, offers, source, tune, config):
     penalty = number(config.get('similarity_penalty', .18), 'redundancy penalty', 0, 1)
     urgent_before = integer(config.get('urgent_seconds', 900), 'urgency horizon', 1, 86400)
+    # Stalls whose prep margin sits under the safety line are mapped once, up
+    # front, so a tight stall can never take its near-expiry bonus.
+    protected = below_safety(offers, query, tune)
     remaining = {item.record.key:item for item in offers}
     selected = []
     groups = Counter()
@@ -28,9 +60,15 @@ def choose(query, offers, source, tune, config):
                            max(1, len(words[identity] | words[used.record.key])) for used in selected), default=0)
             wait = max(0, candidate.record.until-query.at)
             expiring = max(0, 1 - wait / urgent_before)
-            utility = relevant/(1+relevant) + .2*fresh + .12*expiring - penalty*overlap
+            stall = candidate.record.stall_details.get('counter') or candidate.record.key
+            tight = stall in protected
+            boost = 0.0 if tight else .12*expiring
+            utility = relevant/(1+relevant) + .2*fresh + boost - penalty*overlap
+            slack = slack_seconds(candidate, query)
             handoff_basis = candidate.handoff_basis | {'freshness':round(fresh, 5), 'redundancy':round(overlap, 5),
-                                        'expires_in':wait, 'group':group}
+                                        'expires_in':wait, 'group':group, 'prep_slack':slack,
+                                        'expiry_bonus_applied':round(boost, 6),
+                                        'slack_below_safety':tight}
             next_batch.append(replace(candidate, score=utility, handoff_basis=handoff_basis))
         if not next_batch:
             break
@@ -40,7 +78,10 @@ def choose(query, offers, source, tune, config):
         selected.append(winner)
         remaining.pop(winner.record.key)
     return Selection(tuple(selected), {'group_counts':dict(groups),'distinct_terms':len(categories),
-                                       'unused_candidates':len(remaining)})
+                                       'unused_candidates':len(remaining),
+                                       'tight_stalls_protected':len({candidate.record.stall_details.get('counter') or candidate.record.key
+                                                                      for candidate in selected
+                                                                      if candidate.handoff_basis.get('slack_below_safety')})})
 
 
 def decision_metrics(query, selected, tuning):
